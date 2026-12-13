@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>✨ Món Quà Giáng Sinh Bí Mật Dành Cho Bạn ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #020617;
+      --bg-bottom: #0f172a;
+      --gold: #fbbf24;
+      --gold-light: #fef08a;
+      --emerald: #10b981;
+      --glass-bg: rgba(15, 23, 42, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 100%, #1e1b4b 0%, var(--bg-bottom) 45%, var(--bg-top) 100%);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    /* Canvas Layers */
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+    }
+
+    /* Aurora Overlay */
+    .aurora-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    .aurora {
+      position: absolute;
+      width: 160%;
+      height: 55%;
+      top: -15%;
+      left: -30%;
+      background: linear-gradient(120deg, 
+        transparent 10%, 
+        rgba(16, 185, 129, 0.22) 30%, 
+        rgba(56, 189, 248, 0.25) 50%, 
+        rgba(168, 85, 247, 0.18) 70%, 
+        transparent 90%);
+      filter: blur(55px);
+      transform-origin: center;
+      animation: auroraWave 16s ease-in-out infinite alternate;
+    }
+
+    .aurora:nth-child(2) {
+      top: -5%;
+      animation-duration: 22s;
+      animation-direction: alternate-reverse;
+      background: linear-gradient(240deg, 
+        transparent 15%, 
+        rgba(52, 211, 153, 0.18) 40%, 
+        rgba(251, 191, 36, 0.12) 65%, 
+        transparent 85%);
+    }
+
+    @keyframes auroraWave {
+      0% { transform: translateX(-6%) rotate(-3deg) scaleY(1); }
+      50% { transform: translateX(4%) rotate(2deg) scaleY(1.18); }
+      100% { transform: translateX(-3%) rotate(-1deg) scaleY(0.95); }
+    }
+
+    /* UI Layer */
+    .ui-layer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      pointer-events: none;
+    }
+
+    /* Top Audio Bar */
+    .top-bar {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .music-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .music-btn:hover {
+      border-color: rgba(251, 191, 36, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .equalizer {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+    }
+
+    .equalizer span {
+      width: 2.5px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .music-btn.playing .equalizer span {
+      animation: eqBounce 0.8s ease-in-out infinite alternate;
+    }
+    .music-btn.playing .equalizer span:nth-child(2) { animation-delay: 0.2s; }
+    .music-btn.playing .equalizer span:nth-child(3) { animation-delay: 0.4s; }
+    .music-btn.playing .equalizer span:nth-child(4) { animation-delay: 0.15s; }
+
+    @keyframes eqBounce {
+      0% { height: 4px; }
+      100% { height: 14px; }
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.45), rgba(255, 255, 255, 0.05) 45%, rgba(16, 185, 129, 0.35));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Setup Card (No Name in URL) */
+    #setupView {
+      width: 100%;
+      max-width: 420px;
+      padding: 32px 28px;
+      text-align: center;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 16px;
+    }
+
+    .title-serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.15;
+      background: linear-gradient(to right, #fff, #fef08a, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .glass-input {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 13px 16px;
+      color: #fff;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .glass-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18);
+    }
+
+    .style-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .style-pill {
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 6px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .style-pill.active {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--gold);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(251, 191, 36, 0.2);
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #f59e0b 100%);
+      background-size: 200% auto;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .primary-btn:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(245, 158, 11, 0.55);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Gift Prompt Overlay (When Name Exists) */
+    #giftOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 72px 20px 56px;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .gift-header {
+      text-align: center;
+      max-width: 520px;
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    .neon-invite {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(26px, 5vw, 38px);
+      font-weight: 700;
+      line-height: 1.25;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(251, 191, 36, 0.65), 0 0 40px rgba(245, 158, 11, 0.35);
+    }
+
+    .neon-invite span {
+      color: var(--gold-light);
+      text-decoration: underline;
+      text-decoration-color: rgba(251, 191, 36, 0.5);
+      text-underline-offset: 6px;
+    }
+
+    .open-gift-btn {
+      pointer-events: auto;
+      padding: 16px 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(254, 240, 138, 0.65);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(217, 119, 6, 0.95));
+      color: #020617;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(251, 191, 36, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+      animation: pulseGlow 2s infinite;
+      transition: transform 0.25s ease;
+    }
+
+    .open-gift-btn:hover {
+      transform: scale(1.06);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 24px rgba(251, 191, 36, 0.5), 0 0 0 0 rgba(251, 191, 36, 0.45); }
+      50% { box-shadow: 0 0 38px rgba(251, 191, 36, 0.85), 0 0 0 14px rgba(251, 191, 36, 0); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Main Greeting Scene Layout */
+    #mainSceneUI {
+      visibility: visible;
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 24px 7vw;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #mainSceneUI.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .greeting-card {
+      width: 100%;
+      max-width: 450px;
+      padding: 32px 28px;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .card-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(28px, 4vw, 36px);
+      font-weight: 700;
+      line-height: 1.2;
+      color: #fff;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 12px rgba(251, 191, 36, 0.25);
+    }
+
+    .typewriter-box {
+      min-height: 135px;
+      font-size: 15.5px;
+      line-height: 1.75;
+      color: #e2e8f0;
+      white-space: pre-line;
+      margin-bottom: 20px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--gold);
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: blinkCursor 0.8s steps(2) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .card-footer-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Bottom Share Button */
+    .bottom-share-btn {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 30;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--gold-light);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      transition: all 0.25s ease;
+    }
+
+    .bottom-share-btn:hover {
+      background: rgba(251, 191, 36, 0.18);
+      transform: translateY(-2px);
+    }
+
+    /* Modal for Creating Share Link */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      padding: 28px 24px;
+      transform: scale(0.94);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 60;
+      background: #10b981;
+      color: #022c22;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 860px) {
+      #mainSceneUI {
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        padding: 16px 16px 68px;
+      }
+
+      .greeting-card {
+        max-width: 100%;
+        padding: 22px 20px;
+      }
+
+      .typewriter-box {
+        min-height: 105px;
+        font-size: 14.5px;
+        line-height: 1.65;
+        margin-bottom: 14px;
+      }
+
+      .bottom-share-btn {
+        bottom: 14px;
+        right: 50%;
+        transform: translateX(50%);
+        white-space: nowrap;
+      }
+
+      .bottom-share-btn:hover {
+        transform: translateX(50%) translateY(-2px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Aurora Borealis Background -->
+  <div class="aurora-container">
+    <div class="aurora"></div>
+    <div class="aurora"></div>
+  </div>
+
+  <!-- Main 3D & Particle Canvas -->
+  <canvas id="sceneCanvas"></canvas>
+
+  <!-- Music Control -->
+  <div class="top-bar">
+    <button id="musicToggle" class="music-btn" aria-label="Bật/Tắt nhạc Giáng sinh">
+      <div class="equalizer">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <span id="musicLabel">Nhạc hộp nhạc</span>
+    </button>
+  </div>
+
+  <!-- Stage 0: Setup Card (When ?name= is absent) -->
+  <div class="ui-layer" id="setupLayer">
+    <div id="setupView" class="glass-card">
+      <div class="badge-pill">🎄 Thiệp Giáng Sinh 3D Tương Tác</div>
+      <h1 class="title-serif">Gửi Trao Phép Màu Đêm Noel</h1>
+      <p class="subtitle">Nhập tên người nhận và chọn phong cách lời chúc để mở hộp quà 3D dành riêng cho họ.</p>
+
+      <div class="form-group">
+        <label class="form-label" for="recipientInput">Tên người nhận</label>
+        <input id="recipientInput" class="glass-input" type="text" placeholder="Ví dụ: Minh, Thảo, Anh Tuấn..." maxlength="30" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Phong cách lời chúc</label>
+        <div class="style-pills" id="setupStylePills">
+          <button type="button" class="style-pill active" data-style="warm">✨ Ấm áp</button>
+          <button type="button" class="style-pill" data-style="funny">😄 Hài hước</button>
+          <button type="button" class="style-pill" data-style="poem">📜 Thơ lục bát</button>
+        </div>
+      </div>
+
+      <button id="startGiftBtn" class="primary-btn">Mở Quà Ngay ✨</button>
+    </div>
+  </div>
+
+  <!-- Stage 1: Floating 3D Gift Box Prompt -->
+  <div id="giftOverlay" class="hidden">
+    <div class="gift-header">
+      <p class="neon-invite" id="giftInviteText">
+        Có một món quà Giáng sinh bí mật dành riêng cho <span>Bạn</span>!
+      </p>
+    </div>
+    <button id="openGiftBtn" class="open-gift-btn">Chạm để mở quà ✨</button>
+  </div>
+
+  <!-- Stage 2: Main 3D Christmas Tree + Glassmorphism Card -->
+  <div id="mainSceneUI">
+    <div class="glass-card greeting-card" id="tiltCard">
+      <div class="card-tag">✨ Merry Christmas 2026 ✨</div>
+      <h2 class="card-heading" id="cardTitle">Giáng Sinh An Lành!</h2>
+      <div class="typewriter-box">
+        <span id="typedContent"></span><span class="cursor"></span>
+      </div>
+      <div class="card-footer-note">
+        <span>❄️ Chạm màn hình để thả sao băng</span>
+        <span>🎄 Noel 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Share Link Creator Button -->
+  <button id="openShareModalBtn" class="bottom-share-btn">
+    <span>🎁 Tạo thiệp tặng bạn khác</span>
+  </button>
+
+  <!-- Share Modal -->
+  <div id="shareModal" class="modal-backdrop">
+    <div class="glass-card modal-card">
+      <button id="closeModalBtn" class="modal-close" aria-label="Đóng">✕</button>
+      <h3 class="title-serif" style="font-size: 26px; margin-bottom: 6px;">Tạo Link Tặng Bạn Bè</h3>
+      <p class="subtitle" style="margin-bottom: 18px; font-size: 13px;">Hệ thống tự động gắn tên bạn bè vào hộp quà 3D bí mật.</p>
+
+      <div class="form-group">
+        <label class="form-label" for="friendNameInput">Tên người bạn muốn tặng</label>
+        <input id="friendNameInput" class="glass-input" type="text" placeholder="Nhập tên bạn bè..." maxlength="30" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Chọn kiểu lời chúc</label>
+        <div class="style-pills" id="modalStylePills">
+          <button type="button" class="style-pill active" data-style="warm">✨ Ấm áp</button>
+          <button type="button" class="style-pill" data-style="funny">😄 Hài hước</button>
+          <button type="button" class="style-pill" data-style="poem">📜 Thơ lục bát</button>
+        </div>
+      </div>
+
+      <button id="copyLinkBtn" class="primary-btn">Copy Link Gửi Ngay 🔗</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">✅ Đã copy link! Gửi qua Messenger/Zalo ngay nhé!</div>
+
+  <script>
+    /**
+     * 1. URL PARAMS & GREETING TEMPLATES
+     */
+    const urlParams = new URLSearchParams(window.location.search);
+    let recipientName = (urlParams.get('name') || '').trim();
+    let wishStyle = urlParams.get('style') || 'warm';
+    if (!['warm', 'funny', 'poem'].includes(wishStyle)) wishStyle = 'warm';
+
+    const WISH_TEMPLATES = {
+      warm: (name) =>
+        `Gửi ${name},\nGiáng sinh lại về mang theo hơi ấm của những điều bình yên nhất. Chúc ${name} một mùa Noel thật rạng rỡ, mọi dự định dang dở đều hanh thông, trái tim luôn ấm áp và mỗi ngày trôi qua đều ngập tràn niềm vui cùng những người thương yêu! ✨🎄`,
+      funny: (name) =>
+        `Alo ${name} ơi! Ông già Noel báo tin năm nay ${name} ngoan xuất sắc nên được tặng hẳn một bầu trời may mắn: tiền vào như nước sông Đà, deadline tự động né xa, tình duyên nở rộ như hoa và ăn hoài không sợ béo nhé! Ho Ho Ho! 🎅💸`,
+      poem: (name) =>
+        `Đêm đông tuyết trắng lung linh,\nGửi lời chúc đẹp chân tình tới ${name}.\nChúc cho năm mới bình an,\nNiềm vui gõ cửa, ngập tràn yêu thương.\nCông danh rạng rỡ muôn phương,\nGiáng sinh ấm áp, vạn đường hanh thông! 🌟❄️`
+    };
+
+    /**
+     * 2. WEB AUDIO API - MUSIC BOX SYNTHESIZER ("We Wish You A Merry Christmas")
+     */
+    class MusicBoxAudio {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.timer = null;
+        this.noteIndex = 0;
+        this.delayNode = null;
+
+        // Frequency map (Hz)
+        const N = {
+          C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+          C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
+        };
+
+        // [freq, duration in beats]
+        this.melody = [
+          [N.D4, 1],
+          [N.G4, 1], [N.G4, 0.5], [N.A4, 0.5], [N.G4, 0.5], [N.F4, 0.5],
+          [N.E4, 1], [N.E4, 1], [N.E4, 1],
+          [N.A4, 1], [N.A4, 0.5], [N.B4, 0.5], [N.A4, 0.5], [N.G4, 0.5],
+          [N.F4, 1], [N.D4, 1], [N.D4, 1],
+          [N.B4, 1], [N.B4, 0.5], [N.C5, 0.5], [N.B4, 0.5], [N.A4, 0.5],
+          [N.G4, 1], [N.E4, 1], [N.D4, 0.5], [N.D4, 0.5],
+          [N.E4, 1], [N.A4, 1], [N.F4, 1],
+          [N.G4, 2.5], [0, 0.5]
+        ];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+
+          // Subtle Music Box Echo/Reverb effect
+          this.delayNode = this.ctx.createDelay();
+          this.delayNode.delayTime.value = 0.28;
+          const feedback = this.ctx.createGain();
+          feedback.gain.value = 0.26;
+          const wetGain = this.ctx.createGain();
+          wetGain.gain.value = 0.35;
+
+          this.delayNode.connect(feedback);
+          feedback.connect(this.delayNode);
+          this.delayNode.connect(wetGain);
+          wetGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playBellNote(freq, durationSec) {
+        if (!freq || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Primary sine bell tone
+        const osc1 = this.ctx.createOscillator();
+        // Harmonic triangle overtone
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq * 2, now); // Higher octave music box chime
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 4, now);
+
+        const overtoneGain = this.ctx.createGain();
+        overtoneGain.gain.setValueAtTime(0.08, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(durationSec * 1.6, 0.9));
+
+        osc1.connect(gain);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(gain);
+
+        gain.connect(this.ctx.destination);
+        if (this.delayNode) gain.connect(this.delayNode);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 1.8);
+        osc2.stop(now + 1.8);
+      }
+
+      start() {
+        this.init();
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.updateUI();
+        this.scheduleNext();
+      }
+
+      stop() {
+        this.isPlaying = false;
+        clearTimeout(this.timer);
+        this.updateUI();
+      }
+
+      toggle() {
+        if (this.isPlaying) this.stop();
+        else this.start();
+      }
+
+      scheduleNext() {
+        if (!this.isPlaying) return;
+        const [freq, beats] = this.melody[this.noteIndex];
+        const beatMs = 430;
+        const durationMs = beats * beatMs;
+
+        this.playBellNote(freq, durationMs / 1000);
+        this.noteIndex = (this.noteIndex + 1) % this.melody.length;
+
+        this.timer = setTimeout(() => this.scheduleNext(), durationMs);
+      }
+
+      updateUI() {
+        const btn = document.getElementById('musicToggle');
+        const label = document.getElementById('musicLabel');
+        if (this.isPlaying) {
+          btn.classList.add('playing');
+          label.textContent = 'Đang phát nhạc';
+        } else {
+          btn.classList.remove('playing');
+          label.textContent = 'Bật nhạc Noel';
+        }
+      }
+    }
+
+    const musicBox = new MusicBoxAudio();
+
+    /**
+     * 3. 3D ENGINE & PARTICLE RENDERER (60FPS HTML5 CANVAS)
+     */
+    const canvas = document.getElementById('sceneCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Pointer / Gyroscope Parallax State
+    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+    window.addEventListener('mousemove', (e) => {
+      pointer.targetX = (e.clientX / width - 0.5) * 2;
+      pointer.targetY = (e.clientY / height - 0.5) * 2;
+    });
+
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma !== null && e.beta !== null) {
+        pointer.targetX = Math.max(-1, Math.min(1, e.gamma / 35));
+        pointer.targetY = Math.max(-1, Math.min(1, (e.beta - 45) / 35));
+      }
+    });
+
+    // Scene States: 'setup' | 'gift' | 'unboxing' | 'tree'
+    let sceneState = recipientName ? 'gift' : 'setup';
+    let unboxProgress = 0;
+    let treeFadeIn = 0;
+    let time = 0;
+
+    // Multi-layer 3D Snowflakes & Bokeh
+    const snowLayers = [
+      { count: 75, speedY: 0.45, radius: [1.0, 2.0], alpha: 0.35, parallax: 12 },
+      { count: 55, speedY: 0.95, radius: [2.0, 3.4], alpha: 0.65, parallax: 26 },
+      { count: 25, speedY: 1.55, radius: [3.5, 5.5], alpha: 0.9,  parallax: 45 }
+    ];
+
+    const snowflakes = [];
+    snowLayers.forEach((layer, layerIdx) => {
+      for (let i = 0; i < layer.count; i++) {
+        snowflakes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: layer.radius[0] + Math.random() * (layer.radius[1] - layer.radius[0]),
+          speedY: layer.speedY * (0.8 + Math.random() * 0.4),
+          driftPhase: Math.random() * Math.PI * 2,
+          alpha: layer.alpha * (0.7 + Math.random() * 0.3),
+          parallax: layer.parallax,
+          isBokeh: layerIdx === 2 && Math.random() > 0.55
+        });
+      }
+    });
+
+    // Interactive Click/Tap Starburst & Shooting Stars
+    const clickBursts = [];
+    function spawnClickEffect(x, y, count = 24, isBigExplosion = false) {
+      const colors = ['#fef08a', '#fbbf24', '#34d399', '#38bdf8', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+        const speed = isBigExplosion
+          ? 2.5 + Math.random() * 9.5
+          : 1.2 + Math.random() * 4.2;
+        clickBursts.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - (isBigExplosion ? 1.5 : 0.5),
+          size: isBigExplosion ? 2.5 + Math.random() * 4 : 1.5 + Math.random() * 2.5,
+          alpha: 1,
+          decay: isBigExplosion ? 0.012 + Math.random() * 0.01 : 0.02 + Math.random() * 0.015,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input, .glass-card')) return;
+      spawnClickEffect(e.clientX, e.clientY, 22, false);
+    });
+
+    // 3D Projection Helper
+    function project3D(x, y, z, centerX, centerY, fov = 520) {
+      const scale = fov / (fov + z);
+      return {
+        x: centerX + x * scale,
+        y: centerY + y * scale,
+        scale
+      };
+    }
+
+    function rotateY(p, angle) {
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      return {
+        x: p.x * cos - p.z * sin,
+        y: p.y,
+        z: p.x * sin + p.z * cos
+      };
+    }
+
+    function rotateX(p, angle) {
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      return {
+        x: p.x,
+        y: p.y * cos - p.z * sin,
+        z: p.y * sin + p.z * cos
+      };
+    }
+
+    // Build 3D Christmas Tree Particles
+    const treeParticles = [];
+    const ornaments = [];
+    const TREE_HEIGHT = 310;
+    const BASE_RADIUS = 128;
+
+    // Double Spiral Emerald & Gold Ribbon Particles
+    for (let i = 0; i < 420; i++) {
+      const t = i / 420; // 0 (top) -> 1 (bottom)
+      const y = -TREE_HEIGHT / 2 + t * TREE_HEIGHT;
+      const radius = t * BASE_RADIUS;
+      const spiralAngle = t * Math.PI * 11;
+      const strand = i % 2 === 0 ? 0 : Math.PI;
+
+      treeParticles.push({
+        baseX: Math.cos(spiralAngle + strand) * radius,
+        baseY: y,
+        baseZ: Math.sin(spiralAngle + strand) * radius,
+        size: 1.6 + (1 - t) * 1.4,
+        isGold: i % 3 === 0,
+        twinkleOffset: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Inner Foliage Glow Dust
+    for (let i = 0; i < 160; i++) {
+      const t = Math.random();
+      const y = -TREE_HEIGHT / 2 + t * TREE_HEIGHT;
+      const radius = t * BASE_RADIUS * (0.35 + Math.random() * 0.6);
+      const angle = Math.random() * Math.PI * 2;
+      treeParticles.push({
+        baseX: Math.cos(angle) * radius,
+        baseY: y,
+        baseZ: Math.sin(angle) * radius,
+        size: 1.2 + Math.random() * 1.5,
+        isGold: false,
+        twinkleOffset: Math.random() * Math.PI * 2
+      });
+    }
+
+    // 3D Glowing Ornaments
+    const ornamentPalette = ['#ef4444', '#fbbf24', '#38bdf8', '#f472b6', '#a78bfa'];
+    for (let i = 0; i < 34; i++) {
+      const t = 0.14 + (i / 34) * 0.82;
+      const y = -TREE_HEIGHT / 2 + t * TREE_HEIGHT;
+      const radius = t * BASE_RADIUS * 0.96;
+      const angle = i * 2.39996; // Golden angle distribution
+      ornaments.push({
+        baseX: Math.cos(angle) * radius,
+        baseY: y,
+        baseZ: Math.sin(angle) * radius,
+        color: ornamentPalette[i % ornamentPalette.length],
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Draw 5-Pointed Glowing Star on Tree Top
+    function drawStar(cx, cy, spikes, outerR, innerR, rotAngle, alpha) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotAngle);
+      ctx.beginPath();
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / spikes - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+
+      ctx.shadowBlur = 28;
+      ctx.shadowColor = '#fde047';
+      ctx.fillStyle = `rgba(254, 240, 138, ${alpha})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw 3D Interactive Gift Box
+    function draw3DGiftBox(cx, cy, rotY, shakeAngle, lidLift, alpha) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      const boxSize = Math.min(width, height) < 500 ? 84 : 104;
+      const half = boxSize / 2;
+
+      // Helper to transform & project box vertices
+      const transformPt = (x, y, z, extraY = 0, extraTiltX = 0) => {
+        let p = { x, y, z };
+        if (extraTiltX !== 0) p = rotateX(p, extraTiltX);
+        p.y += extraY;
+        p = rotateY(p, rotY);
+        p = rotateX(p, 0.28 + pointer.y * 0.15);
+        // Shake rotation in Z
+        const sz = Math.sin(shakeAngle);
+        const cz = Math.cos(shakeAngle);
+        const rx = p.x * cz - p.y * sz;
+        const ry = p.x * sz + p.y * cz;
+        return project3D(rx, ry, p.z, cx, cy, 480);
+      };
+
+      // Glow aura behind gift box
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, boxSize * 1.5);
+      grad.addColorStop(0, 'rgba(251, 191, 36, 0.35)');
+      grad.addColorStop(0.6, 'rgba(220, 38, 38, 0.12)');
+      grad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, boxSize * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Box Base Faces
+      const baseVerts = [
+        [-half, -half * 0.6, -half], [half, -half * 0.6, -half],
+        [half, half, -half], [-half, half, -half],
+        [-half, -half * 0.6, half], [half, -half * 0.6, half],
+        [half, half, half], [-half, half, half]
+      ].map(v => transformPt(v[0], v[1], v[2]));
+
+      const faces = [
+        { idx: [0, 1, 2, 3], color: '#991b1b', ribbon: true },
+        { idx: [4, 5, 6, 7], color: '#dc2626', ribbon: true },
+        { idx: [0, 4, 7, 3], color: '#b91c1c', ribbon: true },
+        { idx: [1, 5, 6, 2], color: '#7f1d1d', ribbon: true },
+        { idx: [0, 1, 5, 4], color: '#450a0a', ribbon: false }
+      ];
+
+      // Painter's algorithm sort by average projected scale (closer = larger scale)
+      faces.sort((a, b) => {
+        const sa = a.idx.reduce((s, i) => s + baseVerts[i].scale, 0);
+        const sb = b.idx.reduce((s, i) => s + baseVerts[i].scale, 0);
+        return sa - sb;
+      });
+
+      faces.forEach(f => {
+        ctx.beginPath();
+        f.idx.forEach((vi, k) => {
+          const pt = baseVerts[vi];
+          if (k === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = f.color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Gold Ribbon stripe on vertical faces
+        if (f.ribbon) {
+          const p0 = baseVerts[f.idx[0]], p1 = baseVerts[f.idx[1]];
+          const p2 = baseVerts[f.idx[2]], p3 = baseVerts[f.idx[3]];
+          const mTopX = (p0.x + p1.x) / 2, mTopY = (p0.y + p1.y) / 2;
+          const mBotX = (p3.x + p2.x) / 2, mBotY = (p3.y + p2.y) / 2;
+          ctx.beginPath();
+          ctx.moveTo(mTopX, mTopY);
+          ctx.lineTo(mBotX, mBotY);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 10 * ((p0.scale + p2.scale) / 2);
+          ctx.stroke();
+        }
+      });
+
+      // Box Lid (Lifts & tilts during unboxing)
+      const lidH = 22;
+      const lidPad = 6;
+      const lh = half + lidPad;
+      const liftY = -lidLift * 130;
+      const tiltX = -lidLift * 0.65;
+
+      const lidVerts = [
+        [-lh, -half * 0.6 - lidH, -lh], [lh, -half * 0.6 - lidH, -lh],
+        [lh, -half * 0.6, -lh], [-lh, -half * 0.6, -lh],
+        [-lh, -half * 0.6 - lidH, lh], [lh, -half * 0.6 - lidH, lh],
+        [lh, -half * 0.6, lh], [-lh, -half * 0.6, lh]
+      ].map(v => transformPt(v[0], v[1], v[2], liftY, tiltX));
+
+      const lidFaces = [
+        { idx: [0, 1, 2, 3], color: '#b91c1c' },
+        { idx: [4, 5, 6, 7], color: '#ef4444' },
+        { idx: [0, 4, 7, 3], color: '#dc2626' },
+        { idx: [1, 5, 6, 2], color: '#991b1b' },
+        { idx: [0, 1, 5, 4], color: '#f87171', isTop: true }
+      ];
+
+      lidFaces.sort((a, b) => {
+        const sa = a.idx.reduce((s, i) => s + lidVerts[i].scale, 0);
+        const sb = b.idx.reduce((s, i) => s + lidVerts[i].scale, 0);
+        return sa - sb;
+      });
+
+      lidFaces.forEach(f => {
+        ctx.beginPath();
+        f.idx.forEach((vi, k) => {
+          const pt = lidVerts[vi];
+          if (k === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = f.color;
+        ctx.fill();
+
+        if (f.isTop) {
+          // Cross Gold Ribbon on Lid Top
+          const p0 = lidVerts[f.idx[0]], p1 = lidVerts[f.idx[1]];
+          const p2 = lidVerts[f.idx[2]], p3 = lidVerts[f.idx[3]];
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 10 * p0.scale;
+          ctx.beginPath();
+          ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+          ctx.lineTo((p3.x + p2.x) / 2, (p3.y + p2.y) / 2);
+          ctx.moveTo((p0.x + p3.x) / 2, (p0.y + p3.y) / 2);
+          ctx.lineTo((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+          ctx.stroke();
+        }
+      });
+
+      ctx.restore();
+    }
+
+    // Main Render Loop
+    function animate() {
+      requestAnimationFrame(animate);
+      time += 0.016;
+
+      // Smooth Parallax Interpolation
+      pointer.x += (pointer.targetX - pointer.x) * 0.07;
+      pointer.y += (pointer.targetY - pointer.y) * 0.07;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Render Multi-layer 3D Snowfall
+      snowflakes.forEach((flake) => {
+        flake.y += flake.speedY;
+        flake.x += Math.sin(time * 0.8 + flake.driftPhase) * 0.45 + pointer.x * 0.35;
+
+        if (flake.y > height + 10) {
+          flake.y = -10;
+          flake.x = Math.random() * width;
+        }
+        if (flake.x > width + 10) flake.x = -10;
+        if (flake.x < -10) flake.x = width + 10;
+
+        const px = flake.x - pointer.x * flake.parallax;
+        const py = flake.y - pointer.y * (flake.parallax * 0.6);
+
+        ctx.beginPath();
+        if (flake.isBokeh) {
+          const g = ctx.createRadialGradient(px, py, 0, px, py, flake.r * 2.2);
+          g.addColorStop(0, `rgba(254, 240, 138, ${flake.alpha * 0.85})`);
+          g.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = g;
+          ctx.arc(px, py, flake.r * 2.2, 0, Math.PI * 2);
+        } else {
+          ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
+          ctx.arc(px, py, flake.r, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      });
+
+      // 2. Render 3D Gift Box (During 'gift' and 'unboxing' states)
+      if (sceneState === 'gift' || sceneState === 'unboxing') {
+        const boxCenterX = width / 2 - pointer.x * 18;
+        const boxCenterY = height * 0.52 + Math.sin(time * 2.4) * 8 - pointer.y * 14;
+        const shake = sceneState === 'gift' ? Math.sin(time * 7) * 0.06 * Math.max(0, Math.sin(time * 1.8)) : 0;
+
+        if (sceneState === 'unboxing') {
+          unboxProgress += 0.022;
+          if (unboxProgress >= 1) {
+            sceneState = 'tree';
+            document.getElementById('giftOverlay').classList.add('hidden');
+            document.getElementById('mainSceneUI').classList.add('visible');
+            startTypewriter();
+          }
+        }
+
+        const boxAlpha = sceneState === 'unboxing' ? Math.max(0, 1 - unboxProgress * 1.25) : 1;
+        draw3DGiftBox(boxCenterX, boxCenterY, time * 0.85 + pointer.x * 0.6, shake, unboxProgress, boxAlpha);
+      }
+
+      // 3. Render 3D Rotating Spiral Christmas Tree
+      if (sceneState === 'tree' || (sceneState === 'unboxing' && unboxProgress > 0.35)) {
+        treeFadeIn = Math.min(1, treeFadeIn + 0.025);
+        const isMobile = width <= 860;
+        const treeCenterX = (isMobile ? width * 0.5 : width * 0.31) - pointer.x * 24;
+        const treeCenterY = (isMobile ? height * 0.30 : height * 0.52) - pointer.y * 16;
+        const treeScaleFactor = isMobile ? 0.68 : 1.0;
+
+        const rotAngleY = time * 0.65 + pointer.x * 0.55;
+        const tiltAngleX = 0.14 + pointer.y * 0.16;
+
+        // Ambient Floor Glow under Tree
+        const floorProj = project3D(0, (TREE_HEIGHT / 2 + 12) * treeScaleFactor, 0, treeCenterX, treeCenterY);
+        const floorGrad = ctx.createRadialGradient(
+          floorProj.x, floorProj.y, 5,
+          floorProj.x, floorProj.y, 145 * treeScaleFactor
+        );
+        floorGrad.addColorStop(0, `rgba(251, 191, 36, ${0.28 * treeFadeIn})`);
+        floorGrad.addColorStop(0.5, `rgba(16, 185, 129, ${0.14 * treeFadeIn})`);
+        floorGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+        ctx.fillStyle = floorGrad;
+        ctx.beginPath();
+        ctx.ellipse(floorProj.x, floorProj.y, 145 * treeScaleFactor, 42 * treeScaleFactor, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Collect all 3D points for depth sorting
+        const renderQueue = [];
+
+        treeParticles.forEach((p) => {
+          let pt = {
+            x: p.baseX * treeScaleFactor,
+            y: p.baseY * treeScaleFactor,
+            z: p.baseZ * treeScaleFactor
+          };
+          pt = rotateY(pt, rotAngleY);
+          pt = rotateX(pt, tiltAngleX);
+          const proj = project3D(pt.x, pt.y, pt.z, treeCenterX, treeCenterY);
+          const twinkle = 0.55 + 0.45 * Math.sin(time * 4 + p.twinkleOffset);
+
+          renderQueue.push({
+            type: 'spark',
+            x: proj.x,
+            y: proj.y,
+            z: pt.z,
+            r: p.size * proj.scale * treeScaleFactor,
+            isGold: p.isGold,
+            alpha: twinkle * treeFadeIn
+          });
+        });
+
+        ornaments.forEach((o) => {
+          let pt = {
+            x: o.baseX * treeScaleFactor,
+            y: o.baseY * treeScaleFactor,
+            z: o.baseZ * treeScaleFactor
+          };
+          pt = rotateY(pt, rotAngleY);
+          pt = rotateX(pt, tiltAngleX);
+          const proj = project3D(pt.x, pt.y, pt.z, treeCenterX, treeCenterY);
+
+          renderQueue.push({
+            type: 'ornament',
+            x: proj.x,
+            y: proj.y,
+            z: pt.z,
+            r: 4.8 * proj.scale * treeScaleFactor,
+            color: o.color,
+            pulse: 0.75 + 0.25 * Math.sin(time * 3.5 + o.phase),
+            alpha: treeFadeIn
+          });
+        });
+
+        // Sort back-to-front (largest Z first)
+        renderQueue.sort((a, b) => b.z - a.z);
+
+        renderQueue.forEach((item) => {
+          if (item.type === 'spark') {
+            ctx.beginPath();
+            ctx.fillStyle = item.isGold
+              ? `rgba(254, 240, 138, ${item.alpha})`
+              : `rgba(52, 211, 153, ${item.alpha * 0.9})`;
+            ctx.arc(item.x, item.y, Math.max(0.8, item.r), 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.save();
+            ctx.globalAlpha = item.alpha * item.pulse;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = item.color;
+            ctx.fillStyle = item.color;
+            ctx.beginPath();
+            ctx.arc(item.x, item.y, Math.max(2, item.r), 0, Math.PI * 2);
+            ctx.fill();
+
+            // Specular highlight dot on ornament
+            ctx.fillStyle = 'rgba(255,255,255,0.75)';
+            ctx.beginPath();
+            ctx.arc(item.x - item.r * 0.3, item.y - item.r * 0.3, item.r * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+
+        // Top 3D Glowing Star
+        let topPt = { x: 0, y: (-TREE_HEIGHT / 2 - 14) * treeScaleFactor, z: 0 };
+        topPt = rotateX(topPt, tiltAngleX);
+        const topProj = project3D(topPt.x, topPt.y, topPt.z, treeCenterX, treeCenterY);
+        drawStar(
+          topProj.x,
+          topProj.y,
+          5,
+          19 * treeScaleFactor,
+          8 * treeScaleFactor,
+          Math.sin(time * 1.5) * 0.15,
+          treeFadeIn
+        );
+      }
+
+      // 4. Render Interactive Click/Burst Particles
+      for (let i = clickBursts.length - 1; i >= 0; i--) {
+        const b = clickBursts[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vy += 0.06; // subtle gravity
+        b.alpha -= b.decay;
+
+        if (b.alpha <= 0) {
+          clickBursts.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = b.alpha;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = b.color;
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    animate();
+
+    /**
+     * 4. INTERACTIVE UI FLOW & TYPEWRITER EFFECT
+     */
+    const setupLayer = document.getElementById('setupLayer');
+    const giftOverlay = document.getElementById('giftOverlay');
+    const giftInviteText = document.getElementById('giftInviteText');
+    const cardTitle = document.getElementById('cardTitle');
+    const typedContent = document.getElementById('typedContent');
+
+    function initAppFlow() {
+      if (recipientName) {
+        setupLayer.classList.add('hidden');
+        giftOverlay.classList.remove('hidden');
+        giftInviteText.innerHTML = `Có một món quà Giáng sinh bí mật dành riêng cho <span>${escapeHTML(recipientName)}</span>!`;
+        document.title = `🎁 Quà Giáng Sinh Bí Mật Dành Cho ${recipientName}`;
+      } else {
+        setupLayer.classList.remove('hidden');
+        giftOverlay.classList.add('hidden');
+      }
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Style Pill Selector Helper
+    function bindStylePills(containerId, callback) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll('.style-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('.style-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          callback(btn.dataset.style);
+        });
+      });
+    }
+
+    let setupSelectedStyle = wishStyle;
+    bindStylePills('setupStylePills', (st) => { setupSelectedStyle = st; });
+
+    document.getElementById('startGiftBtn').addEventListener('click', () => {
+      const inputVal = document.getElementById('recipientInput').value.trim();
+      recipientName = inputVal || 'Bạn Hiền';
+      wishStyle = setupSelectedStyle;
+      setupLayer.classList.add('hidden');
+      triggerUnboxing();
+    });
+
+    document.getElementById('openGiftBtn').addEventListener('click', () => {
+      triggerUnboxing();
+    });
+
+    function triggerUnboxing() {
+      sceneState = 'unboxing';
+      unboxProgress = 0;
+      document.getElementById('openGiftBtn').style.opacity = '0';
+      document.getElementById('openGiftBtn').style.pointerEvents = 'none';
+
+      // Golden Fireworks Burst
+      spawnClickEffect(width / 2, height * 0.5, 95, true);
+      setTimeout(() => spawnClickEffect(width * 0.35, height * 0.4, 45, true), 180);
+      setTimeout(() => spawnClickEffect(width * 0.65, height * 0.4, 45, true), 300);
+
+      // Auto-start Music Box on user interaction
+      musicBox.start();
+    }
+
+    // Smooth Typewriter Effect
+    let typewriterTimer = null;
+    function startTypewriter() {
+      clearInterval(typewriterTimer);
+      cardTitle.textContent = `Giáng Sinh An Lành, ${recipientName}!`;
+      const fullText = WISH_TEMPLATES[wishStyle](recipientName);
+      typedContent.textContent = '';
+      let idx = 0;
+
+      typewriterTimer = setInterval(() => {
+        if (idx < fullText.length) {
+          typedContent.textContent += fullText.charAt(idx);
+          idx++;
+        } else {
+          clearInterval(typewriterTimer);
+        }
+      }, 34);
+    }
+
+    // 3D Tilt Effect on Greeting Card
+    const tiltCard = document.getElementById('tiltCard');
+    window.addEventListener('mousemove', (e) => {
+      if (sceneState !== 'tree' || width <= 860) return;
+      const rect = tiltCard.getBoundingClientRect();
+      const cardCx = rect.left + rect.width / 2;
+      const cardCy = rect.top + rect.height / 2;
+      const rotateYDeg = ((e.clientX - cardCx) / (width / 2)) * 8;
+      const rotateXDeg = -((e.clientY - cardCy) / (height / 2)) * 8;
+      tiltCard.style.transform = `perspective(1000px) rotateX(${rotateXDeg}deg) rotateY(${rotateYDeg}deg)`;
+    });
+
+    // Music Toggle Button
+    document.getElementById('musicToggle').addEventListener('click', () => {
+      musicBox.toggle();
+    });
+
+    /**
+     * 5. VIRAL LINK GENERATOR MODAL
+     */
+    const shareModal = document.getElementById('shareModal');
+    let modalSelectedStyle = 'warm';
+    bindStylePills('modalStylePills', (st) => { modalSelectedStyle = st; });
+
+    document.getElementById('openShareModalBtn').addEventListener('click', () => {
+      shareModal.classList.add('open');
+      document.getElementById('friendNameInput').focus();
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      shareModal.classList.remove('open');
+    });
+
+    shareModal.addEventListener('click', (e) => {
+      if (e.target === shareModal) shareModal.classList.remove('open');
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+      const friendName = document.getElementById('friendNameInput').value.trim();
+      if (!friendName) {
+        document.getElementById('friendNameInput').focus();
+        return;
+      }
+
+      const shareUrl = new URL(window.location.href.split('?')[0]);
+      shareUrl.searchParams.set('name', friendName);
+      shareUrl.searchParams.set('style', modalSelectedStyle);
+
+      try {
+        await navigator.clipboard.writeText(shareUrl.toString());
+      } catch {
+        // Fallback for restricted in-app browsers
+        const tempInput = document.createElement('input');
+        tempInput.value = shareUrl.toString();
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      }
+
+      shareModal.classList.remove('open');
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    });
+
+    // Initialize View
+    initAppFlow();
+  </script>
+</body>
+</html>
