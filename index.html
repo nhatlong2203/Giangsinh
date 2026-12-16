@@ -736,14 +736,35 @@
 
       .greeting-card {
         max-width: 100%;
-        padding: 22px 20px;
+        padding: 16px 18px 14px;
+        background: linear-gradient(145deg, rgba(244, 114, 182, 0.055), transparent 30%), rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+
+      .card-tag {
+        margin-bottom: 6px;
+        font-size: 9px;
+      }
+
+      .card-heading {
+        margin-bottom: 8px;
+        font-size: 24px;
+        line-height: 1.12;
       }
 
       .typewriter-box {
-        min-height: 105px;
-        font-size: 14.5px;
-        line-height: 1.65;
-        margin-bottom: 14px;
+        min-height: 88px;
+        max-height: 116px;
+        overflow: hidden;
+        font-size: 13px;
+        line-height: 1.48;
+        margin-bottom: 8px;
+      }
+
+      .card-footer-note {
+        padding-top: 9px;
+        font-size: 10.5px;
       }
 
       .bottom-share-btn {
@@ -886,11 +907,11 @@
 
     const WISH_TEMPLATES = {
       warm: (name) =>
-        `Gửi ${name} thân yêu,\nGiữa muôn vì sao lung linh và tiếng chuông Noel ngân vang, chúc ${name} đón lấy một mùa Giáng sinh thật ấm — nơi bình yên tìm về trong trái tim, nụ cười luôn ở bên, và mọi điều tốt đẹp nhẹ nhàng ghé qua cuộc sống. ✨\n\nCầu mong năm mới của ${name} rực rỡ như ánh đèn Noel: nhiều may mắn, nhiều yêu thương và luôn có lý do để hạnh phúc. 🎄💝`,
+        `Gửi ${name} thân yêu,\nGiữa ánh đèn lung linh và tiếng chuông Noel, chúc ${name} đón một mùa Giáng sinh thật ấm — bình yên trong tim, nụ cười luôn ở bên và mọi điều tốt đẹp nhẹ nhàng ghé thăm. ✨\n\nChúc năm mới rực rỡ như mùa đông: nhiều may mắn, nhiều yêu thương và luôn có lý do để hạnh phúc. 🎄💝`,
       funny: (name) =>
-        `Này ${name} ơi 🎅!\nTin nóng: ông già Noel đã kiểm tra danh sách, phát hiện ${name} ngoan tuyệt đối — nên tặng hẳn một mùa Noel nhiều may mắn, tiền vào như suối, công việc hanh thông, deadline biến mất và tình duyên nở rộ như tuyết rơi sương sớm. Ăn Tết hăng say nhé, nhưng đừng quên để lại chút trà bánh cho tui! 😂✨`,
+        `Này ${name} ơi 🎅!\nTin nóng: ông già Noel phát hiện ${name} ngoan tuyệt đối, nên tặng hẳn may mắn đầy túi, công việc hanh thông, deadline tự bay xa và tình duyên nở rộ. Ăn Tết hăng say nhé, đừng quên để lại chút trà bánh cho tui! 😂✨`,
       poem: (name) =>
-        `Trăng Giáng sinh soi long lanh,\nTuyết rơi nhẹ mỏng, khẽ thành lời yêu.\nGửi về ${name} chốn xa quê,\nMột mùa êm ái, một bầu trời an.\n\nChúc mâm vui sáng đèn vàng,\nChúc công danh tiến, hạnh phẳng con đường.\nYêu thương rực rỡ muôn phương,\nNgày mai rạng rỡ, lòng trường ấm đầy! 🌟❄️`
+        `Trăng Giáng sinh soi lung linh,\nTuyết rơi khẽ nhẹ, thành lời yêu thương.\nGửi về ${name} chốn xa trường,\nMột mùa êm ái, một bầu trời an.\n\nChúc công danh tiến xa đường,\nYêu thương rực rỡ, lòng thường ấm đầy! 🌟❄️`
     };
 
     /**
@@ -1644,8 +1665,8 @@
         treeFadeIn = Math.min(1, treeFadeIn + 0.025);
         const isMobile = width <= 860;
         const treeCenterX = (isMobile ? width * 0.5 : width * 0.31) - pointer.x * 24;
-        const treeCenterY = (isMobile ? height * 0.30 : height * 0.52) - pointer.y * 16;
-        const treeScaleFactor = isMobile ? 0.68 : 1.0;
+        const treeCenterY = (isMobile ? height * 0.25 : height * 0.52) - pointer.y * 16;
+        const treeScaleFactor = isMobile ? 0.64 : 1.0;
 
         const rotAngleY = time * 0.65 + pointer.x * 0.55;
         const tiltAngleX = 0.14 + pointer.y * 0.16;
